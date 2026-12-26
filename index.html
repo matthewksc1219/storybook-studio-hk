@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a4a21">
+<meta name="description" content="影片故事書工坊 StoryBook Studio HK — 入劇本/小說/故事，自動分頁、配圖、配音、字幕，匯出影片故事書。免註冊、冇廣告、資料只留裝置。">
+<title>影片故事書工坊 StoryBook Studio HK</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="icons/icon.svg" alt="" width="34" height="34"><div><strong data-i18n="appName">影片故事書工坊</strong><small>StoryBook Studio HK · v1.0.0</small></div></div>
+  <div class="top-actions">
+    <label class="sr" for="langSel" data-i18n="language">語言</label>
+    <select id="langSel" aria-label="Language">
+      <option value="zh-Hant">繁體</option><option value="zh-Hans">简体</option><option value="en">English</option>
+    </select>
+    <button id="modeBtn" type="button" class="chip" aria-pressed="false"></button>
+  </div>
+</header>
+<div id="updateBanner" class="banner" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<main id="main">
+  <!-- 入文 -->
+  <section class="tabpage" id="tab-input" aria-labelledby="nav-input">
+    <h1 data-i18n="inputTitle">入劇本 / 小說 / 故事</h1>
+    <p class="lead" data-i18n="inputLead">貼上文字，或者載入檔案，程式會自動分頁做影片故事書。資料只留喺你部裝置，免註冊、冇廣告。</p>
+    <div class="row wrap">
+      <button id="sampleBtn" type="button" class="btn primary big" data-i18n="loadSample">一鍵試範例故事</button>
+      <label class="btn big filebtn"><span data-i18n="loadFile">載入檔案 (.txt / .docx)</span><input id="fileInput" type="file" accept=".txt,.md,.docx,text/plain" hidden></label>
+    </div>
+    <p class="note" data-i18n="pdfNote">PDF 匯入排期中：請先喺 PDF 複製文字貼上，或者另存為 .txt / .docx 再載入。</p>
+    <label class="field"><span data-i18n="storyText">故事文字</span>
+      <textarea id="rawText" rows="12" data-i18n-ph="storyPh" placeholder="喺度貼上劇本、小說或者故事……用空行分段，用【場景：海邊】標記新場景，對白照寫就得。"></textarea>
+    </label>
+    <div class="stats" id="inputStats" aria-live="polite"></div>
+    <button id="paginateBtn" type="button" class="btn primary big block" data-i18n="paginate">自動分頁 →</button>
+    <div class="card adv-only">
+      <h2 data-i18n="episodesTitle">長篇分集建議</h2>
+      <label class="field inline"><span data-i18n="pagesPerEp">每集頁數上限</span><input id="pagesPerEp" type="number" min="4" max="60" value="16"></label>
+      <div id="episodeList" class="note"></div>
+    </div>
+    <p class="note warn" data-i18n="copyrightNote">版權提示：公開發布前只用原創、已授權或者公版作品；唔好用未核實授權嘅圖片同音樂。背景音樂只用你自己上載嘅檔案。</p>
+  </section>
+
+  <!-- 設定 -->
+  <section class="tabpage" id="tab-settings" hidden aria-labelledby="nav-settings">
+    <h1 data-i18n="settingsTitle">設定</h1>
+    <div class="grid2">
+      <label class="field"><span data-i18n="bookTitle">標題</span><input id="setTitle" type="text"></label>
+      <label class="field"><span data-i18n="author">作者</span><input id="setAuthor" type="text"></label>
+      <label class="field"><span data-i18n="audience">受眾</span>
+        <select id="setAudience"><option value="kids" data-i18n="audKids">小朋友</option><option value="family" data-i18n="audFamily">家庭</option><option value="teens" data-i18n="audTeens">青少年</option><option value="adults" data-i18n="audAdults">成年人</option><option value="elders" data-i18n="audElders">長者</option></select></label>
+      <label class="field"><span data-i18n="ratio">比例</span>
+        <select id="setRatio"><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option></select></label>
+      <label class="field"><span data-i18n="charsPerPage">每頁字數（約）</span><input id="setChars" type="number" min="20" max="300" step="10" value="70"></label>
+      <label class="field"><span data-i18n="voiceLang">旁白語言</span>
+        <select id="setVoiceLang"><option value="zh-HK" data-i18n="cantonese">廣東話</option><option value="zh-CN" data-i18n="mandarin">普通話</option><option value="en" data-i18n="english">英文</option></select></label>
+      <label class="field"><span data-i18n="voiceRate">語速</span><input id="setRate" type="range" min="0.6" max="1.4" step="0.05" value="0.95"><output id="rateOut"></output></label>
+      <label class="field"><span data-i18n="motion">推鏡效果</span>
+        <select id="setMotion"><option value="auto" data-i18n="motionAuto">自動輪換（推近/拉遠/左右移）</option><option value="zoomIn" data-i18n="motionZoomIn">推近</option><option value="zoomOut" data-i18n="motionZoomOut">拉遠</option><option value="pan" data-i18n="motionPan">左右移動</option><option value="off" data-i18n="motionOff">關閉</option></select></label>
+      <label class="field"><span data-i18n="transition">轉場</span>
+        <select id="setTransition"><option value="fade" data-i18n="transFade">淡入淡出</option><option value="flip" data-i18n="transFlip">翻頁</option><option value="none" data-i18n="transNone">無</option></select></label>
+    </div>
+    <label class="check"><input id="setFilter" type="checkbox" checked><span data-i18n="applyFilter">上載圖套用畫風本機濾鏡（可關）</span></label>
+    <label class="check"><input id="setParallax" type="checkbox"><span data-i18n="parallax">輕微視差／光影移動（可選）</span></label>
+
+    <h2 data-i18n="styleTitle">畫風（全書統一）</h2>
+    <p class="note" data-i18n="styleNote">無 AI Key 時，畫風會套用到版面配色、邊框、字體、程式繪製背景同本機濾鏡；真 AI 生成插圖要自備 Key（BYOK，第一版預留未接通）。每頁可以個別換畫風，但全書統一會一致啲。</p>
+    <div id="styleGrid" class="style-grid" role="radiogroup" aria-label="Style"></div>
+    <div class="card" id="styleDetail"></div>
+
+    <div class="card">
+      <h2 data-i18n="a11yTitle">易用設定</h2>
+      <label class="check"><input id="a11yBig" type="checkbox"><span data-i18n="bigText">大字體</span></label>
+      <label class="check"><input id="a11yContrast" type="checkbox"><span data-i18n="highContrast">高對比</span></label>
+      <label class="check"><input id="a11yMotion" type="checkbox"><span data-i18n="reduceMotion">減少動畫（完全關閉推鏡同轉場動畫）</span></label>
+    </div>
+
+    <div class="card adv-only">
+      <h2 data-i18n="charactersTitle">角色設定表（保持一致）</h2>
+      <p class="note" data-i18n="charactersNote">寫低每個角色嘅名、外貌、服裝，程式會生成一致性提示，俾你複製去 AI 繪圖工具用。</p>
+      <div id="charList"></div>
+      <button id="addCharBtn" type="button" class="btn" data-i18n="addCharacter">＋ 加角色</button>
+      <label class="field"><span data-i18n="consistencyPrompt">一致性提示（自動生成）</span><textarea id="charPrompt" rows="4" readonly></textarea></label>
+      <button id="copyCharPrompt" type="button" class="btn" data-i18n="copy">複製</button>
+    </div>
+
+    <div class="card adv-only">
+      <h2 data-i18n="byokTitle">AI 插圖 Key（BYOK，預留）</h2>
+      <p class="note warn" data-i18n="byokNote">第一版預留介面，未接通真 AI 生成，唔會扮生成。建議先用免費唔綁卡嘅服務；Key 只存你部裝置，絕不上傳，匯出專案會剔除。無 Key 本機功能照用。</p>
+      <div id="keyList"></div>
+      <button id="saveKeysBtn" type="button" class="btn" data-i18n="saveKeys">儲存 Key（只存裝置）</button>
+    </div>
+  </section>
+
+  <!-- 分頁 -->
+  <section class="tabpage" id="tab-pages" hidden aria-labelledby="nav-pages">
+    <h1 data-i18n="pagesTitle">逐頁編輯</h1>
+    <p class="lead" data-i18n="pagesLead">改文字、換圖、錄音、調次序。每頁冇圖會用程式繪製背景後備。</p>
+    <div id="pagesList"></div>
+    <button id="addPageBtn" type="button" class="btn big block" data-i18n="addPage">＋ 加一頁</button>
+  </section>
+
+  <!-- 預覽 -->
+  <section class="tabpage" id="tab-preview" hidden aria-labelledby="nav-preview">
+    <h1 data-i18n="previewTitle">預覽播放</h1>
+    <div class="stage-wrap"><canvas id="stage" width="1280" height="720" aria-label="Preview"></canvas></div>
+    <div id="subtitle" class="subtitle" aria-live="polite"></div>
+    <progress id="playProgress" value="0" max="100"></progress>
+    <div class="row center wrap">
+      <button id="prevBtn" type="button" class="btn big" data-i18n="prev">◀ 上一頁</button>
+      <button id="playBtn" type="button" class="btn primary big" data-i18n="play">▶ 播放</button>
+      <button id="stopBtn" type="button" class="btn big" data-i18n="stop">■ 停止</button>
+      <button id="nextBtn" type="button" class="btn big" data-i18n="next">下一頁 ▶</button>
+    </div>
+    <div class="row center wrap">
+      <label class="check"><input id="ttsToggle" type="checkbox" checked><span data-i18n="ttsOn">朗讀旁白（裝置語音）</span></label>
+      <span id="pageIndicator" class="note"></span>
+    </div>
+    <p class="note" data-i18n="ttsNote">廣東話聲線受裝置限制：程式會盡量揀 zh-HK 聲線，但唔保證真廣東話，請試聽確認。匯出影片嘅旁白聲嚟自你錄音／上載音檔，裝置朗讀聲錄唔入影片。</p>
+    <div class="card adv-only">
+      <h2 data-i18n="bgmTitle">背景音樂（只用你上載）</h2>
+      <label class="btn filebtn"><span data-i18n="uploadBgm">上載背景音樂</span><input id="bgmInput" type="file" accept="audio/*" hidden></label>
+      <span id="bgmName" class="note"></span>
+      <p class="note" data-i18n="bgmNote">旁白播放時音樂會自動細聲（ducking）。</p>
+    </div>
+  </section>
+
+  <!-- 匯出 -->
+  <section class="tabpage" id="tab-export" hidden aria-labelledby="nav-export">
+    <h1 data-i18n="exportTitle">匯出</h1>
+    <p class="note warn" id="exportVoiceNote" data-i18n="exportVoiceNote">匯出影片旁白聲嚟自逐頁錄音／上載音檔；未錄音嘅頁會靜音（可加背景音樂）。裝置朗讀聲無法錄入影片，程式唔會扮有聲。</p>
+    <div class="export-grid">
+      <button id="exportVideoBtn" type="button" class="btn primary big" data-i18n="exportVideo">匯出影片</button>
+      <button id="exportPrintBtn" type="button" class="btn big" data-i18n="exportPrint">列印／PDF 故事書</button>
+      <button id="exportCoverBtn" type="button" class="btn big" data-i18n="exportCover">封面圖 PNG</button>
+      <button id="exportSrtBtn" type="button" class="btn big" data-i18n="exportSrt">字幕 .srt</button>
+      <button id="exportScriptBtn" type="button" class="btn big" data-i18n="exportScript">旁白稿 .txt</button>
+      <button id="exportJsonBtn" type="button" class="btn big" data-i18n="exportJson">專案 JSON</button>
+      <label class="btn big filebtn"><span data-i18n="importJson">匯入專案 JSON</span><input id="importJsonInput" type="file" accept=".json,application/json" hidden></label>
+    </div>
+    <label class="check adv-only"><input id="jsonIncludeMedia" type="checkbox"><span data-i18n="jsonMedia">專案 JSON 包含圖片／錄音（檔案會大好多；Key 永遠剔除）</span></label>
+    <div id="exportStatus" class="note" aria-live="polite"></div>
+    <div class="card">
+      <h2 data-i18n="draftTitle">草稿（只存裝置）</h2>
+      <div class="row wrap">
+        <button id="saveDraftBtn" type="button" class="btn" data-i18n="saveDraft">儲存草稿</button>
+        <button id="clearDraftBtn" type="button" class="btn danger" data-i18n="clearDraft">清除草稿</button>
+      </div>
+      <p class="note" data-i18n="draftNote">圖片同錄音太大時草稿可能存唔入，會出提示；建議同時匯出專案 JSON 備份。</p>
+    </div>
+    <p class="note" data-i18n="installNote">可加到主畫面：iPhone Safari 撳分享 → 加入主畫面；Android Chrome 撳選單 → 安裝應用程式。首次開啟需要網絡，之後基本版面可離線。</p>
+  </section>
+</main>
+
+<footer class="note" style="max-width:960px;margin:0 auto;padding:12px 16px 96px;text-align:center">
+<p>誠實標示：真機（iPhone／iPad Safari）匯出同錄音未驗；廣東話聲線受裝置限制，唔保證真廣東話；BYOK AI Key 預留未接通；「影片故事書工坊 StoryBook Studio HK」係工作名，商標／域名未查冊；匯出影片旁白聲嚟自你錄音／上載音檔。冇廣告、MIT 開源、免註冊、資料只留裝置。</p>
+<p>诚实标示：真机（iPhone／iPad Safari）导出与录音未验；广东话声线受装置限制，不保证真广东话；BYOK AI Key 预留未接通；现名为工作名，商标／域名未查册；导出影片旁白声来自录音／上载音档。无广告、MIT 开源、免注册、资料只留装置。</p>
+<p>Honest notes: real-device (iPhone/iPad Safari) export and recording are unverified; Cantonese voice depends on your device and is not guaranteed; BYOK AI keys are reserved, not connected; the name is a working name, trademark/domain not yet checked; exported narration comes from your recordings/uploads. No ads, MIT open source, no sign-up, data stays on your device.</p>
+</footer>
+<nav class="bottomnav" aria-label="Main">
+  <button type="button" id="nav-input" data-tab="input" class="active"><span aria-hidden="true">✎</span><span data-i18n="navInput">入文</span></button>
+  <button type="button" id="nav-settings" data-tab="settings"><span aria-hidden="true">🎨</span><span data-i18n="navSettings">設定</span></button>
+  <button type="button" id="nav-pages" data-tab="pages"><span aria-hidden="true">📖</span><span data-i18n="navPages">分頁</span></button>
+  <button type="button" id="nav-preview" data-tab="preview"><span aria-hidden="true">▶</span><span data-i18n="navPreview">預覽</span></button>
+  <button type="button" id="nav-export" data-tab="export"><span aria-hidden="true">⬇</span><span data-i18n="navExport">匯出</span></button>
+</nav>
+<div id="printArea" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

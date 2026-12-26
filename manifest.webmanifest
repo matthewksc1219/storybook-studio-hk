@@ -1,0 +1,16 @@
+{
+  "name": "影片故事書工坊 StoryBook Studio HK",
+  "short_name": "故事書工坊",
+  "description": "入劇本/小說/故事，自動分頁、配圖、配音、字幕，匯出影片故事書。",
+  "lang": "zh-Hant-HK",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#fff8ec",
+  "theme_color": "#7a4a21",
+  "icons": [
+    {"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"},
+    {"src":"icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
